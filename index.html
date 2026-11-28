@@ -1,0 +1,246 @@
+<meta charset="utf-8">
+<title>Painel Vibe Hack</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg-top: #0a0908;
+  --bg-bottom: #2b1607;
+  --panel: #171210;
+  --panel-2: #1f1813;
+  --border: #3a2a18;
+  --orange: #ff7a1a;
+  --orange-soft: #ffb169;
+  --text: #f7f2ea;
+  --text-dim: #b6a996;
+  --text-faint: #786b58;
+  --font-display: "Baloo 2", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --tile-w: 76px;
+}
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0;color:var(--text);font-family:var(--font-sans);
+  background:
+    radial-gradient(ellipse 70% 50% at 18% 102%, rgba(255,122,26,.20), transparent 60%),
+    linear-gradient(170deg, var(--bg-top) 0%, var(--bg-top) 52%, var(--bg-bottom) 100%);
+  overflow-x:hidden;
+  position:relative;
+}
+.grain{position:fixed;inset:0;pointer-events:none;opacity:.05;mix-blend-mode:overlay;z-index:1;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.border-strip{
+  height:20px;position:relative;z-index:1;
+  border-top:1px solid rgba(255,122,26,.5);
+  border-bottom:1px solid rgba(255,122,26,.5);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='20'%3E%3Cpolygon points='9,3 15,10 9,17 3,10' fill='none' stroke='%23ff7a1a' stroke-width='1.6'/%3E%3Cpath d='M23 4 L30 10 L23 16' fill='none' stroke='%23ff7a1a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='35' cy='10' r='3' fill='none' stroke='%23ff7a1a' stroke-width='1.6'/%3E%3Cline x1='44' y1='4' x2='44' y2='16' stroke='%23ff7a1a' stroke-width='1.6'/%3E%3Cline x1='49' y1='4' x2='49' y2='16' stroke='%23ff7a1a' stroke-width='1.6'/%3E%3Cline x1='54' y1='4' x2='54' y2='16' stroke='%23ff7a1a' stroke-width='1.6'/%3E%3Cpolygon points='68,16 61,16 64.5,4' fill='none' stroke='%23ff7a1a' stroke-width='1.6'/%3E%3C/svg%3E");
+  background-repeat:repeat-x;background-position:left center;
+}
+
+.wrap{min-height:100vh;display:flex;flex-direction:column;position:relative;z-index:1;}
+.content{flex:1;display:flex;flex-direction:column;padding:28px 48px 20px;}
+
+.topbar{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px;}
+.brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;}
+.brand .mark{font-family:var(--font-display);font-weight:700;font-size:22px;color:var(--text);}
+.brand .mark b{color:var(--orange);font-weight:800;}
+.brand .meta{font-size:12px;color:var(--text-faint);letter-spacing:.04em;}
+.clock{font-family:var(--font-sans);font-variant-numeric:tabular-nums;font-size:16px;font-weight:600;color:var(--text-dim);}
+.clock b{color:var(--text);}
+
+.hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;}
+.hero-eyebrow{font-size:13px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--orange);}
+.hero-count{font-family:var(--font-display);font-weight:800;font-size:clamp(64px,12vw,160px);line-height:1;color:var(--text);transition:transform .2s;white-space:nowrap;}
+.hero-count .unit{font-size:.32em;font-weight:600;color:var(--orange);margin:0 2px 0 6px;}
+.hero-count.urgent{animation:pulse 1s ease-in-out infinite;}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.025);}}
+.hero-sub{font-size:17px;color:var(--text-dim);max-width:560px;}
+.hero-sub b{color:var(--text);font-weight:700;}
+.hero-track{width:min(420px,60vw);height:3px;background:var(--panel-2);border-radius:999px;margin-top:4px;overflow:hidden;}
+.hero-track i{display:block;height:100%;background:var(--orange);transition:width .4s linear;}
+
+.gear{position:fixed;bottom:18px;right:20px;width:36px;height:36px;border-radius:50%;background:var(--panel);border:1px solid var(--border);color:var(--text-faint);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;z-index:30;}
+.gear:hover{color:var(--orange);border-color:var(--orange);}
+.panel{position:fixed;top:0;right:0;height:100%;width:320px;max-width:90vw;background:var(--panel);border-left:1px solid var(--border);padding:24px;transform:translateX(100%);transition:transform .25s ease;z-index:40;}
+.panel.open{transform:translateX(0);}
+.panel h3{font-family:var(--font-display);font-size:18px;margin:0 0 4px;color:var(--text);font-weight:700;}
+.panel .hint{font-size:12px;color:var(--text-faint);margin-bottom:20px;line-height:1.4;}
+.field{margin-bottom:16px;}
+.field label{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-dim);margin-bottom:6px;}
+.field input{width:100%;background:var(--panel-2);border:1px solid var(--border);border-radius:9px;color:var(--text);font-family:var(--font-sans);font-weight:600;padding:9px 11px;font-size:14px;}
+.field input:focus{outline:none;border-color:var(--orange);}
+.panel .close{position:absolute;top:20px;right:20px;background:none;border:none;color:var(--text-faint);font-size:18px;cursor:pointer;}
+.panel .close:hover{color:var(--orange);}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:35;opacity:0;pointer-events:none;transition:opacity .2s;}
+.scrim.open{opacity:1;pointer-events:auto;}
+
+.sponsors{display:flex;align-items:center;justify-content:center;gap:34px;flex-wrap:wrap;padding:18px 40px 22px;}
+.sponsors .tag{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-faint);margin-right:8px;}
+.sponsors img{height:40px;width:auto;filter:brightness(0) invert(1);opacity:.88;transition:opacity .2s;}
+.sponsors img:hover{opacity:1;}
+.sponsors .div{width:1px;height:30px;background:var(--border);}
+</style>
+
+<div class="grain"></div>
+<div class="wrap">
+  <div class="border-strip"></div>
+  <div class="content">
+    <div class="topbar">
+      <div class="brand">
+        <div class="mark">&lt;VIBE HACK/&gt; <b>BLACK</b></div>
+        <div class="meta">28.11 · CIn – UFPE</div>
+      </div>
+      <div class="clock">agora <b id="clockMini">00:00:00</b></div>
+    </div>
+
+    <div class="hero">
+      <div class="hero-eyebrow" id="heroPhase">—</div>
+      <div class="hero-count" id="heroCountdown">--<span class="unit">h</span>--<span class="unit">min</span>--<span class="unit">s</span></div>
+      <div class="hero-sub" id="heroSub">—</div>
+      <div class="hero-track"><i id="heroBar" style="width:0%"></i></div>
+    </div>
+  </div>
+  <div class="border-strip"></div>
+  <div class="sponsors">
+    <span class="tag">Organização e apoio</span>
+    <img src="logos/seal.png" alt="SEAL">
+    <div class="div"></div>
+    <img src="logos/cin.png" alt="Centro de Informática UFPE">
+    <img src="logos/fade.png" alt="FADE UFPE">
+    <img src="logos/iaupe.png" alt="IAUPE">
+    <img src="logos/ines.png" alt="ines.ia">
+  </div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="gear" id="gearBtn" aria-label="Ajustar horários" role="button">⚙</div>
+<div class="panel" id="panel">
+  <button class="close" id="closePanel" aria-label="Fechar">✕</button>
+  <h3>Parâmetros</h3>
+  <div class="hint">Ajuste os horários de hoje. Fica salvo neste navegador.</div>
+
+  <div class="field">
+    <label>Prazo submissão · manhã</label>
+    <input type="time" id="inManha">
+  </div>
+  <div class="field">
+    <label>Início do almoço</label>
+    <input type="time" id="inAlmocoIni">
+  </div>
+  <div class="field">
+    <label>Fim do almoço</label>
+    <input type="time" id="inAlmocoFim">
+  </div>
+  <div class="field">
+    <label>Prazo submissão · tarde</label>
+    <input type="time" id="inTarde">
+  </div>
+</div>
+
+<script>
+(function(){
+  var qs = new URLSearchParams(location.search);
+  var LS_KEY = 'vibehack_painel_v3';
+
+  var defaults = { manha: '11:00', almocoIni: '12:00', almocoFim: '13:00', tarde: '15:50' };
+
+  function load(){
+    var stored = {};
+    try { stored = JSON.parse(localStorage.getItem(LS_KEY) || '{}'); } catch(e){}
+    return {
+      manha: qs.get('manha') || stored.manha || defaults.manha,
+      almocoIni: qs.get('almoco_ini') || stored.almocoIni || defaults.almocoIni,
+      almocoFim: qs.get('almoco_fim') || stored.almocoFim || defaults.almocoFim,
+      tarde: qs.get('tarde') || stored.tarde || defaults.tarde
+    };
+  }
+  function save(){ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+  var state = load();
+
+  function pad(n){ return String(n).padStart(2,'0'); }
+  function secondsNow(){ var d = new Date(); return d.getHours()*3600 + d.getMinutes()*60 + d.getSeconds(); }
+  function toSeconds(hhmm){ var p = hhmm.split(':'); return (+p[0])*3600 + (+p[1])*60; }
+
+  function renderClock(){
+    var d = new Date();
+    document.getElementById('clockMini').textContent = pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
+  }
+
+  function phaseOf(nowS){
+    var manhaS = toSeconds(state.manha), aIniS = toSeconds(state.almocoIni),
+        aFimS = toSeconds(state.almocoFim), tardeS = toSeconds(state.tarde);
+    if (nowS < manhaS) return 'manha';
+    if (nowS < aIniS) return 'aguardaAlmoco';
+    if (nowS < aFimS) return 'almoco';
+    if (nowS < tardeS) return 'tarde';
+    return 'fim';
+  }
+
+  function renderHero(){
+    var nowS = secondsNow();
+    var phase = phaseOf(nowS);
+    var phaseEl = document.getElementById('heroPhase');
+    var cdEl = document.getElementById('heroCountdown');
+    var subEl = document.getElementById('heroSub');
+    var barEl = document.getElementById('heroBar');
+    cdEl.classList.remove('urgent');
+
+    function setCountdown(targetS, startS){
+      var diff = Math.max(0, targetS - nowS);
+      var h = Math.floor(diff/3600), m = Math.floor(diff%3600/60), s = diff%60;
+      cdEl.innerHTML = (h>0? h+'<span class="unit">h</span>' : '') + pad(m)+'<span class="unit">min</span>' + pad(s)+'<span class="unit">s</span>';
+      if (diff <= 900) cdEl.classList.add('urgent');
+      var total = targetS - startS, elapsed = nowS - startS;
+      barEl.style.width = Math.min(100, Math.max(0,(elapsed/total)*100)) + '%';
+    }
+
+    if (phase === 'manha'){
+      phaseEl.textContent = 'Submissão da ideia · manhã';
+      subEl.innerHTML = 'Envie o formulário no Discord até <b>'+state.manha+'</b>';
+      setCountdown(toSeconds(state.manha), 7*3600);
+    } else if (phase === 'aguardaAlmoco'){
+      phaseEl.textContent = 'Submissão da manhã encerrada';
+      subEl.innerHTML = 'Pausa para o almoço às <b>'+state.almocoIni+'</b>';
+      setCountdown(toSeconds(state.almocoIni), toSeconds(state.manha));
+    } else if (phase === 'almoco'){
+      phaseEl.textContent = 'Pausa para o almoço';
+      subEl.innerHTML = 'Desenvolvimento volta às <b>'+state.almocoFim+'</b>';
+      setCountdown(toSeconds(state.almocoFim), toSeconds(state.almocoIni));
+    } else if (phase === 'tarde'){
+      phaseEl.textContent = 'Submissão da ideia · tarde';
+      subEl.innerHTML = 'Envie o formulário no Discord até <b>'+state.tarde+'</b>';
+      setCountdown(toSeconds(state.tarde), toSeconds(state.almocoFim));
+    } else {
+      phaseEl.textContent = 'Submissões encerradas';
+      cdEl.innerHTML = 'Boa sorte!';
+      subEl.textContent = 'Agora é hora dos pitches.';
+      barEl.style.width = '100%';
+    }
+  }
+
+  function renderAll(){ renderClock(); renderHero(); }
+  setInterval(renderAll, 1000);
+  renderAll();
+
+  var panel = document.getElementById('panel');
+  var scrim = document.getElementById('scrim');
+  document.getElementById('gearBtn').onclick = function(){
+    document.getElementById('inManha').value = state.manha;
+    document.getElementById('inAlmocoIni').value = state.almocoIni;
+    document.getElementById('inAlmocoFim').value = state.almocoFim;
+    document.getElementById('inTarde').value = state.tarde;
+    panel.classList.add('open'); scrim.classList.add('open');
+  };
+  function closePanel(){ panel.classList.remove('open'); scrim.classList.remove('open'); }
+  document.getElementById('closePanel').onclick = closePanel;
+  scrim.onclick = closePanel;
+
+  document.getElementById('inManha').addEventListener('change', function(e){ state.manha = e.target.value; save(); renderAll(); });
+  document.getElementById('inAlmocoIni').addEventListener('change', function(e){ state.almocoIni = e.target.value; save(); renderAll(); });
+  document.getElementById('inAlmocoFim').addEventListener('change', function(e){ state.almocoFim = e.target.value; save(); renderAll(); });
+  document.getElementById('inTarde').addEventListener('change', function(e){ state.tarde = e.target.value; save(); renderAll(); });
+})();
+</script>
